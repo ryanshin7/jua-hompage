@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jua's World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 25%, #e8eaf6 50%, #e0f7fa 75%, #fff9c4 100%);
+      background-attachment: fixed;
+      color: #4a4a4a;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Jua', sans-serif;
+    }
+
+    /* Floating bubbles background */
+    .bubbles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -80px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: float-up linear infinite;
+    }
+
+    .bubble:nth-child(1) { left: 5%; width: 40px; height: 40px; animation-duration: 12s; animation-delay: 0s; }
+    .bubble:nth-child(2) { left: 15%; width: 25px; height: 25px; animation-duration: 10s; animation-delay: 2s; }
+    .bubble:nth-child(3) { left: 30%; width: 50px; height: 50px; animation-duration: 14s; animation-delay: 1s; }
+    .bubble:nth-child(4) { left: 45%; width: 30px; height: 30px; animation-duration: 11s; animation-delay: 3s; }
+    .bubble:nth-child(5) { left: 60%; width: 45px; height: 45px; animation-duration: 13s; animation-delay: 0.5s; }
+    .bubble:nth-child(6) { left: 75%; width: 20px; height: 20px; animation-duration: 9s; animation-delay: 4s; }
+    .bubble:nth-child(7) { left: 85%; width: 35px; height: 35px; animation-duration: 15s; animation-delay: 1.5s; }
+    .bubble:nth-child(8) { left: 92%; width: 28px; height: 28px; animation-duration: 10s; animation-delay: 2.5s; }
+
+    @keyframes float-up {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+      50% { opacity: 0.3; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+      padding: 12px 0;
+    }
+
+    nav ul {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      list-style: none;
+      flex-wrap: wrap;
+      padding: 0 16px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #7c4dff;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.95rem;
+      padding: 6px 14px;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+
+    nav a:hover {
+      background: #f3e5f5;
+      color: #aa00ff;
+      transform: scale(1.05);
+    }
+
+    /* Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 20px 40px;
+    }
+
+    .hero-avatar {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6fb7, #c084fc, #67e8f9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 70px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 30px rgba(192, 132, 252, 0.4);
+      animation: bounce-gentle 3s ease-in-out infinite;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    @keyframes bounce-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      background: linear-gradient(135deg, #ff6fb7, #7c4dff, #00bcd4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .hero .subtitle {
+      font-size: 1.2rem;
+      color: #8e8e8e;
+      margin-bottom: 24px;
+    }
+
+    .hero .school-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #fff9c4, #fff176);
+      padding: 8px 24px;
+      border-radius: 30px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+      color: #f57f17;
+      box-shadow: 0 4px 15px rgba(255, 241, 118, 0.5);
+    }
+
+    .scroll-hint {
+      margin-top: 40px;
+      animation: bounce-gentle 2s ease-in-out infinite;
+      font-size: 1.5rem;
+      opacity: 0.5;
+    }
+
+    /* Section common */
+    .section {
+      padding: 60px 0;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-title {
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .section-title .emoji {
+      display: block;
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Debate Section */
+    .debate-card {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(232, 234, 246, 0.9));
+      border: 2px solid #e8eaf6;
+    }
+
+    .debate-card .icon {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+    }
+
+    .debate-card h3 {
+      font-size: 1.4rem;
+      color: #5c6bc0;
+      margin-bottom: 8px;
+    }
+
+    .debate-card p {
+      color: #7986cb;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* Swimming Section */
+    .swimming-card {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(224, 247, 250, 0.9), rgba(178, 235, 242, 0.6));
+      border: 2px solid #b2ebf2;
+    }
+
+    .swimming-card .icon {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+    }
+
+    .swimming-card h3 {
+      font-size: 1.4rem;
+      color: #00897b;
+      margin-bottom: 8px;
+    }
+
+    .swimming-card p {
+      color: #4db6ac;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .trophy-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 1.8rem;
+    }
+
+    /* Musical Section */
+    .musical-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .musical-card {
+      text-align: center;
+      padding: 24px 16px;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .musical-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .musical-card:nth-child(1) { border-color: #ffcdd2; }
+    .musical-card:nth-child(1)::before { background: linear-gradient(90deg, #ef9a9a, #e57373); }
+    .musical-card:nth-child(2) { border-color: #c8e6c9; }
+    .musical-card:nth-child(2)::before { background: linear-gradient(90deg, #81c784, #66bb6a); }
+    .musical-card:nth-child(3) { border-color: #ffe0b2; }
+    .musical-card:nth-child(3)::before { background: linear-gradient(90deg, #ffb74d, #ffa726); }
+    .musical-card:nth-child(4) { border-color: #d1c4e9; }
+    .musical-card:nth-child(4)::before { background: linear-gradient(90deg, #9575cd, #7e57c2); }
+
+    .musical-card .musical-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    .musical-card h3 {
+      font-size: 1.2rem;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .musical-card p {
+      font-size: 0.85rem;
+      color: #999;
+    }
+
+    /* Travel Section */
+    .travel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .travel-card {
+      text-align: center;
+      padding: 20px 12px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .travel-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .travel-card .flag {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    .travel-card .country {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.95rem;
+      color: #666;
+    }
+
+    /* Books Section */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .book-card {
+      text-align: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+
+    .book-card .book-emoji {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .book-card h3 {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .book-card p {
+      font-size: 0.8rem;
+      color: #aaa;
+      line-height: 1.5;
+    }
+
+    .book-card:nth-child(1) { border: 2px solid #bbdefb; }
+    .book-card:nth-child(2) { border: 2px solid #c8e6c9; }
+    .book-card:nth-child(3) { border: 2px solid #ffe0b2; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer .sparkle {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    footer p {
+      font-family: 'Jua', sans-serif;
+      color: #bbb;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav ul {
+        gap: 4px;
+      }
+
+      nav a {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .hero .subtitle {
+        font-size: 1rem;
+      }
+
+      .hero-avatar {
+        width: 120px;
+        height: 120px;
+        font-size: 50px;
+      }
+
+      .section-title {
+        font-size: 1.6rem;
+      }
+
+      .musical-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .travel-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .books-grid {
+        grid-template-columns: 1fr;
+        max-width: 320px;
+        margin: 0 auto;
+      }
+
+      .card {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+
+      .musical-grid {
+        grid-template-columns: 1fr;
+        max-width: 280px;
+        margin: 0 auto;
+      }
+
+      .travel-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .travel-card {
+        padding: 14px 8px;
+      }
+
+      .travel-card .flag {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Bubbles -->
+  <div class="bubbles">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#debate">Debate</a></li>
+      <li><a href="#swimming">Swimming</a></li>
+      <li><a href="#musical">Musical</a></li>
+      <li><a href="#travel">Travel</a></li>
+      <li><a href="#books">Books</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="hero-avatar"><img src="jua.jpg" alt="Jua"></div>
+      <h1>Hello! I'm Jua</h1>
+      <p class="subtitle">Dreamer, Performer, Explorer</p>
+      <span class="school-badge">&#x1F3EB; &#53444;&#52380;&#52488;&#46321;&#54617;&#44368; 6&#54617;&#45380;</span>
+      <div class="scroll-hint">&#x2B07;&#xFE0F;</div>
+    </section>
+
+    <!-- Debate -->
+    <section class="section" id="debate">
+      <h2 class="section-title">
+        <span class="emoji">&#x1F3A4;</span>
+        English Debate
+      </h2>
+      <div class="card debate-card">
+        <div class="icon">&#x1F4AC;</div>
+        <h3>2026 YTN &#50689;&#50612;&#53664;&#47200; &#45824;&#54924;</h3>
+        <p>&#50689;&#50612;&#47196; &#45208;&#51032; &#49373;&#44033;&#51012; &#51088;&#49888; &#51080;&#44172; &#54364;&#54788;&#54644;&#50836;!<br>&#53664;&#47200;&#51012; &#53685;&#54644; &#49464;&#49345;&#51012; &#45908; &#45331;&#44172; &#48372;&#44256; &#51080;&#50612;&#50836;.</p>
+      </div>
+    </section>
+
+    <!-- Swimming -->
+    <section class="section" id="swimming">
+      <h2 class="section-title">
+        <span class="emoji">&#x1F3CA;&#x200D;&#x2640;&#xFE0F;</span>
+        Swimming
+      </h2>
+      <div class="card swimming-card">
+        <div class="icon">&#x1F30A;</div>
+        <h3>&#49688;&#50689; &#45824;&#54924; &#45796;&#49688; &#51077;&#49345;</h3>
+        <p>&#47932;&#51060; &#45208;&#51032; &#46160; &#48264;&#51704; &#51665;!<br>&#45128;&#51076;&#50630;&#51060; &#45432;&#47141;&#54644;&#49436; &#50668;&#47084; &#45824;&#54924;&#50640;&#49436; &#51077;&#49345;&#54664;&#50612;&#50836;.</p>
+        <div class="trophy-row">
+          <span>&#x1F3C6;</span>
+          <span>&#x1F947;</span>
+          <span>&#x1F948;</span>
+          <span>&#x1F3C5;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Musical -->
+    <section class="section" id="musical">
+      <h2 class="section-title">
+        <span class="emoji">&#x1F3AD;</span>
+        Musical Stage
+      </h2>
+      <div class="musical-grid">
+        <div class="card musical-card">
+          <span class="musical-emoji">&#x1F466;</span>
+          <h3>Annie</h3>
+          <p>&#55148;&#47581;&#51012; &#45432;&#47000;&#54616;&#45716; &#50500;&#51060;</p>
+        </div>
+        <div class="card musical-card">
+          <span class="musical-emoji">&#x1FA84;</span>
+          <h3>Wicked</h3>
+          <p>&#47560;&#48277;&#44284; &#50864;&#51221;&#51032; &#51060;&#50556;&#44592;</p>
+        </div>
+        <div class="card musical-card">
+          <span class="musical-emoji">&#x1F405;</span>
+          <h3>&#51221;&#44544;&#48513;</h3>
+          <p>&#51221;&#44544;&#51032; &#49888;&#45208;&#45716; &#47784;&#54744;</p>
+        </div>
+        <div class="card musical-card">
+          <span class="musical-emoji">&#x1F4DA;</span>
+          <h3>Matilda</h3>
+          <p>&#52293;&#51012; &#49324;&#46993;&#54616;&#45716; &#52380;&#51116; &#49548;&#45376;</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Travel -->
+    <section class="section" id="travel">
+      <h2 class="section-title">
+        <span class="emoji">&#x2708;&#xFE0F;</span>
+        World Travel
+      </h2>
+      <div class="travel-grid">
+        <div class="travel-card">
+          <div class="flag">&#x1F1EF;&#x1F1F5;</div>
+          <div class="country">&#51068;&#48376;</div>
+        </div>
+        <div class="travel-card">
+          <div class="flag">&#x1F1FB;&#x1F1F3;</div>
+          <div class="country">&#48288;&#53944;&#45224;</div>
+        </div>
+        <div class="travel-card">
+          <div class="flag">&#x1F1EA;&#x1F1F8;</div>
+          <div class="country">&#49828;&#54168;&#51064;</div>
+        </div>
+        <div class="travel-card">
+          <div class="flag">&#x1F1FA;&#x1F1F8;</div>
+          <div class="country">&#48120;&#44397;</div>
+        </div>
+        <div class="travel-card">
+          <div class="flag">&#x1F1F2;&#x1F1FE;</div>
+          <div class="country">&#47568;&#47112;&#51060;&#49884;&#50500;</div>
+        </div>
+        <div class="travel-card">
+          <div class="flag">&#x1F1EE;&#x1F1E9;</div>
+          <div class="country">&#51064;&#46020;&#45348;&#49884;&#50500;</div>
+        </div>
+        <div class="travel-card">
+          <div class="flag">&#x1F1F9;&#x1F1FC;</div>
+          <div class="country">&#45824;&#47564;</div>
+        </div>
+        <div class="travel-card">
+          <div class="flag">&#x1F1F3;&#x1F1FF;</div>
+          <div class="country">&#45684;&#51656;&#47004;&#46300;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Books -->
+    <section class="section" id="books">
+      <h2 class="section-title">
+        <span class="emoji">&#x1F4D6;</span>
+        Favorite Books
+      </h2>
+      <div class="books-grid">
+        <div class="card book-card">
+          <span class="book-emoji">&#x1F9D1;&#x200D;&#x2695;&#xFE0F;</span>
+          <h3>&#51032;&#49324; &#50612;&#48292;&#51256;&#49828;</h3>
+          <p>&#51032;&#54617;&#51032; &#49464;&#44228;&#47484; &#47784;&#54744;&#54616;&#45716; &#51060;&#50556;&#44592;</p>
+        </div>
+        <div class="card book-card">
+          <span class="book-emoji">&#x1F43E;</span>
+          <h3>Warriors</h3>
+          <p>&#50857;&#44048;&#54620; &#44256;&#50577;&#51060; &#51204;&#49324;&#46308;&#51032; &#51060;&#50556;&#44592;</p>
+        </div>
+        <div class="card book-card">
+          <span class="book-emoji">&#x2728;</span>
+          <h3>Harry Potter</h3>
+          <p>&#47560;&#48277; &#49464;&#44228;&#50640;&#49436;&#51032; &#49888;&#45208;&#45716; &#47784;&#54744;</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="sparkle">&#x2728;&#x1F338;&#x2728;</div>
+    <p>Made with love by Jua &copy; 2026</p>
+  </footer>
+
+  <script>
+    // Scroll animation with Intersection Observer
+    const sections = document.querySelectorAll('.section');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    sections.forEach(section => observer.observe(section));
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('nav a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
