@@ -405,6 +405,118 @@
     .book-card:nth-child(2) { border: 2px solid #c8e6c9; }
     .book-card:nth-child(3) { border: 2px solid #ffe0b2; }
 
+    /* Guestbook Section */
+    .guestbook-form {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      margin-bottom: 24px;
+    }
+
+    .guestbook-form input,
+    .guestbook-form textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e8eaf6;
+      border-radius: 12px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.3s ease;
+      background: rgba(255, 255, 255, 0.7);
+      margin-bottom: 12px;
+    }
+
+    .guestbook-form input:focus,
+    .guestbook-form textarea:focus {
+      border-color: #c084fc;
+    }
+
+    .guestbook-form textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .guestbook-form button {
+      background: linear-gradient(135deg, #ff6fb7, #c084fc);
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 30px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 15px rgba(192, 132, 252, 0.4);
+    }
+
+    .guestbook-form button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(192, 132, 252, 0.5);
+    }
+
+    .guestbook-form button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comment-card {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border-left: 4px solid #c084fc;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .comment-name {
+      font-family: 'Jua', sans-serif;
+      color: #7c4dff;
+      font-size: 1rem;
+    }
+
+    .comment-time {
+      font-size: 0.75rem;
+      color: #bbb;
+    }
+
+    .comment-text {
+      color: #666;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .no-comments {
+      text-align: center;
+      color: #ccc;
+      padding: 20px;
+      font-size: 0.95rem;
+    }
+
+    .guestbook-status {
+      text-align: center;
+      padding: 8px;
+      font-size: 0.85rem;
+      color: #999;
+    }
+
     /* Footer */
     footer {
       text-align: center;
@@ -522,6 +634,7 @@
       <li><a href="#musical">Musical</a></li>
       <li><a href="#travel">Travel</a></li>
       <li><a href="#books">Books</a></li>
+      <li><a href="#guestbook">Guestbook</a></li>
     </ul>
   </nav>
 
@@ -665,6 +778,23 @@
       </div>
     </section>
 
+    <!-- Guestbook -->
+    <section class="section" id="guestbook">
+      <h2 class="section-title">
+        <span class="emoji">&#x1F48C;</span>
+        Guestbook
+      </h2>
+      <div class="guestbook-form">
+        <input type="text" id="guest-name" placeholder="&#xC774;&#xB984;" maxlength="20">
+        <textarea id="guest-message" placeholder="&#xBA54;&#xC2DC;&#xC9C0;&#xB97C; &#xB0A8;&#xACA8;&#xC8FC;&#xC138;&#xC694; &#x1F60A;" maxlength="300"></textarea>
+        <button id="guest-submit" onclick="submitComment()">&#x1F4E8; &#xBCF4;&#xB0B4;&#xAE30;</button>
+      </div>
+      <div class="guestbook-status" id="guestbook-status"></div>
+      <div class="comments-list" id="comments-list">
+        <div class="no-comments">&#xC544;&#xC9C1; &#xBA54;&#xC2DC;&#xC9C0;&#xAC00; &#xC5C6;&#xC5B4;&#xC694;. &#xCCAB; &#xBC88;&#xC9F8; &#xBA54;&#xC2DC;&#xC9C0;&#xB97C; &#xB0A8;&#xACA8;&#xBCF4;&#xC138;&#xC694;!</div>
+      </div>
+    </section>
+
   </div>
 
   <!-- Footer -->
@@ -673,7 +803,107 @@
     <p>Made with love by Jua &copy; 2026</p>
   </footer>
 
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
   <script>
+    // ========== Firebase Setup ==========
+    // TODO: Firebase 프로젝트 생성 후 아래 config를 본인 값으로 교체하세요
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const commentsRef = db.ref('comments');
+
+    // XSS prevention
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Format timestamp
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const month = d.getMonth() + 1;
+      const day = d.getDate();
+      const hour = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return month + '/' + day + ' ' + hour + ':' + min;
+    }
+
+    // Submit comment
+    function submitComment() {
+      const nameInput = document.getElementById('guest-name');
+      const msgInput = document.getElementById('guest-message');
+      const btn = document.getElementById('guest-submit');
+      const status = document.getElementById('guestbook-status');
+
+      const name = nameInput.value.trim();
+      const message = msgInput.value.trim();
+
+      if (!name || !message) {
+        status.textContent = '이름과 메시지를 모두 입력해주세요!';
+        status.style.color = '#e57373';
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = '보내는 중...';
+      status.style.color = '#999';
+
+      commentsRef.push({
+        name: name,
+        message: message,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      }).then(function() {
+        nameInput.value = '';
+        msgInput.value = '';
+        status.textContent = '메시지를 남겨주셔서 감사합니다!';
+        status.style.color = '#81c784';
+        btn.disabled = false;
+        setTimeout(function() { status.textContent = ''; }, 3000);
+      }).catch(function(err) {
+        status.textContent = '전송에 실패했어요. 다시 시도해주세요.';
+        status.style.color = '#e57373';
+        btn.disabled = false;
+      });
+    }
+
+    // Load comments in real-time
+    commentsRef.orderByChild('timestamp').on('value', function(snapshot) {
+      var list = document.getElementById('comments-list');
+      var comments = [];
+      snapshot.forEach(function(child) {
+        comments.push(child.val());
+      });
+      comments.reverse();
+
+      if (comments.length === 0) {
+        list.innerHTML = '<div class="no-comments">아직 메시지가 없어요. 첫 번째 메시지를 남겨보세요!</div>';
+        return;
+      }
+
+      list.innerHTML = comments.map(function(c) {
+        return '<div class="comment-card">' +
+          '<div class="comment-header">' +
+            '<span class="comment-name">' + escapeHtml(c.name) + '</span>' +
+            '<span class="comment-time">' + formatTime(c.timestamp) + '</span>' +
+          '</div>' +
+          '<div class="comment-text">' + escapeHtml(c.message) + '</div>' +
+        '</div>';
+      }).join('');
+    });
+
     // Scroll animation with Intersection Observer
     const sections = document.querySelectorAll('.section');
     const observer = new IntersectionObserver((entries) => {
